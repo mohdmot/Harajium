@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title data-i18n-title="page-title">إعدادات حراجيوم</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+  <link rel="icon" href="{{ url_for('static', filename='harajium.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='settings.css') }}">
+  <script src="{{ url_for('static', filename='settings.js') }}" defer></script>
+</head>
+<body>
+  <main class="page-shell">
+    <button class="language-toggle" type="button" aria-label="Switch to English" data-language-toggle>English</button>
+
+    {% if message %}
+    <div class="notice success" role="status"><span>✓</span><span data-i18n-message>{{ message }}</span></div>
+    {% endif %}
+    {% if error %}
+    <div class="notice error" role="alert"><span>!</span><span data-i18n-message>{{ error }}</span></div>
+    {% endif %}
+
+    <section class="setup-grid" aria-label="إعدادات الحسابات" data-i18n-aria="accounts-aria">
+      <form class="card settings-card" method="post" action="{{ url_for('save') }}" autocomplete="off">
+        <div class="card-heading">
+          <div class="icon-box haraj-icon" aria-hidden="true">
+            <img src="{{ url_for('static', filename='haraj.png') }}" alt="">
+          </div>
+          <div>
+            <div class="title-line">
+              <h2 data-i18n="haraj-heading">حساب حراج</h2>
+              <button class="help-button" type="button" data-dialog="haraj-help" aria-label="تعليمات حساب حراج" data-i18n-aria="haraj-help-label">?</button>
+            </div>
+            <p data-i18n="haraj-subtitle">لتفعيل الإجراءات التي تحتاج حسابك</p>
+          </div>
+          {% if status.haraj_authenticated %}
+          <span class="status-pill is-ready"><i></i> <span data-i18n="connected">متصل</span></span>
+          {% elif status.haraj_saved %}
+          <span class="status-pill"><i></i> <span data-i18n="saved">بيانات محفوظة</span></span>
+          {% else %}
+          <span class="status-pill"><i></i> <span data-i18n="optional">اختياري</span></span>
+          {% endif %}
+        </div>
+
+        <label for="haraj_phone" data-i18n="phone-label">رقم الجوال أو اسم المستخدم</label>
+        <input id="haraj_phone" name="haraj_phone" type="text" inputmode="text"
+               placeholder="{% if status.haraj_saved %}اتركه فارغًا للاحتفاظ بالقيمة المحفوظة{% else %}مثال: 05xxxxxxxx أو اسم المستخدم{% endif %}"
+               data-i18n-placeholder="{% if status.haraj_saved %}phone-placeholder-saved{% else %}phone-placeholder{% endif %}"
+               maxlength="256" autocomplete="off">
+
+        <label for="haraj_password" data-i18n="password-label">كلمة المرور</label>
+        <input id="haraj_password" name="haraj_password" type="password"
+               placeholder="{% if status.haraj_saved %}اتركها فارغة للاحتفاظ بكلمة المرور{% else %}أدخل كلمة مرور حساب حراج{% endif %}"
+               data-i18n-placeholder="{% if status.haraj_saved %}password-placeholder-saved{% else %}password-placeholder{% endif %}"
+               maxlength="1024" autocomplete="new-password">
+        <p class="field-hint" data-i18n="password-hint">لا تظهر كلمة المرور في الصفحة بعد حفظها.</p>
+
+        <div class="card-foot">
+          <span class="private-note"><span class="lock-icon">▣</span> <span data-i18n="stays-local">تبقى على جهازك</span></span>
+          <button class="button button-primary" type="submit"><span data-i18n="save-settings">حفظ</span> <span>←</span></button>
+        </div>
+      </form>
+
+      <form class="card settings-card" method="post" action="{{ url_for('save') }}" autocomplete="off">
+        <div class="card-heading">
+          <div class="icon-box telegram-icon" aria-hidden="true">
+            <img src="{{ url_for('static', filename='telegram.png') }}" alt="">
+          </div>
+          <div>
+            <div class="title-line">
+              <h2 data-i18n="telegram-heading">تنبيهات تيليجرام</h2>
+              <button class="help-button" type="button" data-dialog="telegram-help" aria-label="تعليمات بوت تيليجرام" data-i18n-aria="telegram-help-label">?</button>
+            </div>
+            <p data-i18n="telegram-subtitle">لإرسال التقارير والنتائج إليك</p>
+          </div>
+          {% if status.telegram_saved %}
+          <span class="status-pill is-ready"><i></i> <span data-i18n="linked">مربوط</span></span>
+          {% else %}
+          <span class="status-pill"><i></i> <span data-i18n="optional">اختياري</span></span>
+          {% endif %}
+        </div>
+
+        <label for="telegram_bot_token" data-i18n="token-label">توكن البوت</label>
+        <input id="telegram_bot_token" name="telegram_bot_token" type="password"
+               placeholder="{% if status.telegram_saved %}اتركه فارغًا للاحتفاظ بالتوكن{% else %}الصقه من BotFather{% endif %}"
+               data-i18n-placeholder="{% if status.telegram_saved %}token-placeholder-saved{% else %}token-placeholder{% endif %}"
+               maxlength="512" autocomplete="new-password">
+
+        <label for="telegram_chat_id" data-i18n="chat-label">معرّف المحادثة (Chat ID)</label>
+        <input id="telegram_chat_id" name="telegram_chat_id" type="text" inputmode="text"
+               placeholder="{% if status.telegram_saved %}اتركه فارغًا للاحتفاظ بالمعرّف{% else %}مثال: 123456789{% endif %}"
+               data-i18n-placeholder="{% if status.telegram_saved %}chat-placeholder-saved{% else %}chat-placeholder{% endif %}"
+               maxlength="128" autocomplete="off">
+        <p class="field-hint" data-i18n="token-hint">لا تشارك التوكن مع أحد؛ من يملكه يستطيع التحكم بالبوت.</p>
+
+        <div class="card-foot">
+          <span class="private-note"><span class="lock-icon">▣</span> <span data-i18n="stays-local">تبقى على جهازك</span></span>
+          <button class="button button-primary" type="submit"><span data-i18n="save-settings">حفظ</span> <span>←</span></button>
+        </div>
+      </form>
+    </section>
+
+    <section class="connection-section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" data-i18n="guide-eyebrow">خطوة بخطوة</span>
+          <h2 data-i18n="guide-heading">اربط حراجيوم بمساعدك</h2>
+        </div>
+        <p data-i18n="guide-description">للاتصال من خدمة سحابية، أنشئ نفقًا واحدًا فقط: Cloudflare أو ngrok.</p>
+      </div>
+
+      <div class="tunnel-grid">
+        <article class="guide-card">
+          <span class="step-number">01</span>
+          <div>
+            <h3>Cloudflare Tunnel</h3>
+            <p><span data-i18n="cloudflare-intro">ثبّت</span> <code>cloudflared</code> <span data-i18n="cloudflare-guide">من</span> <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/" target="_blank" rel="noopener noreferrer" data-i18n="cloudflare-link">تعليمات Cloudflare الرسمية</a><span data-i18n="cloudflare-end">، ثم شغّل الأمر التالي في نافذة طرفية جديدة:</span></p>
+            <pre><code>cloudflared tunnel --url http://127.0.0.1:8000</code></pre>
+            <p><span data-i18n="copy-https">انسخ عنوان HTTPS الذي يظهر، وأضف إليه</span> <code>/mcp</code>.</p>
+          </div>
+        </article>
+        <article class="guide-card">
+          <span class="step-number">02</span>
+          <div>
+            <h3>Ngrok</h3>
+            <p><span data-i18n="ngrok-intro">ثبّت ngrok وسجّل الدخول حسب</span> <a href="https://ngrok.com/docs/getting-started/" target="_blank" rel="noopener noreferrer" data-i18n="ngrok-link">دليل الإعداد الرسمي</a><span data-i18n="ngrok-end">، ثم شغّل:</span></p>
+            <pre><code>ngrok http 8000</code></pre>
+            <p><span data-i18n="use-https">استخدم عنوان HTTPS الذي يظهر مع</span> <code>/mcp</code> <span data-i18n="at-end">في نهايته.</span></p>
+          </div>
+        </article>
+      </div>
+
+      <div class="ai-card">
+        <div class="ai-card-heading">
+          <div class="icon-box ai-icon" aria-hidden="true">✦</div>
+          <div>
+            <h3 data-i18n="connect-heading">اربط حراجيوم عبر Custom Connectors</h3>
+            <p data-i18n="connect-description">افتح قسم الموصلات المخصصة في إعدادات المساعد لإنشاء اتصال بخادم حراجيوم.</p>
+          </div>
+        </div>
+        <ol class="connect-steps">
+          <li><span>1</span><span class="step-copy" data-i18n="connect-step-1">افتح قسم Custom Connectors في إعدادات المساعد.</span></li>
+          <li><span>2</span><span class="step-copy"><span data-i18n="connect-step-2">أنشئ موصلًا جديدًا واختر</span> <b>Streamable HTTP</b> <span data-i18n="connect-step-2-end">إذا طُلب نوع الاتصال.</span></span></li>
+          <li><span>3</span><span class="step-copy"><span data-i18n="connect-step-3">الصق رابط HTTPS للنفق المنتهي بـ</span> <code>/mcp</code> <span data-i18n="connect-step-3-end">في الموصل ثم احفظه.</span></span></li>
+          <li><span>4</span><span class="step-copy" data-i18n="connect-step-4">إذا سُئلت عن طريقة المصادقة، اختر No Auth.</span></li>
+        </ol>
+        <div class="endpoint-row">
+          <span data-i18n="local-use-only">للاستخدام على هذا الجهاز فقط</span>
+          <code>{{ mcp_url }}</code>
+        </div>
+      </div>
+      <div class="security-callout">
+        <span class="callout-icon">!</span>
+        <p><b data-i18n="warning">تنبيه:</b> <span data-i18n="security-warning">صفحة الإعدادات متاحة محليًا فقط ولا تمر عبر النفق. أما خادم MCP عبر النفق فلا يوفّر مصادقة واردة في هذا المشروع؛ لا تشارك رابط النفق علنًا وأوقفه عند الانتهاء.</span></p>
+      </div>
+    </section>
+
+    <footer class="footer">
+    </footer>
+  </main>
+
+  <dialog class="help-dialog" id="haraj-help">
+    <form method="dialog"><button class="dialog-close" aria-label="إغلاق" data-i18n-aria="close-label">×</button></form>
+    <span class="eyebrow" data-i18n="haraj-setup">إعداد حراج</span>
+    <h2 data-i18n="account-details">بيانات حسابك</h2>
+    <p class="dialog-purpose" data-i18n="haraj-purpose">ربط حساب حراج يفعّل ميزة المكاسرة والمساومة التلقائية في التعليقات على حراج.</p>
+    <ol>
+      <li data-i18n="haraj-help-1">اكتب رقم الجوال المرتبط بحساب حراج أو اسم المستخدم.</li>
+      <li data-i18n="haraj-help-2">أدخل كلمة المرور في الحقل المخصص.</li>
+      <li data-i18n="haraj-help-3">اضغط حفظ. يحاول الخادم تسجيل الدخول تلقائيًا، ويعيد المحاولة عند تشغيله لاحقًا.</li>
+      <li data-i18n="haraj-help-4">إذا تركت الحقلين فارغين، يستمر البحث دون تسجيل دخول.</li>
+    </ol>
+    <p class="dialog-warning" data-i18n="haraj-dialog-warning">لا ترسل بيانات الدخول في محادثة المساعد. تُحفظ محليًا في ملف إعدادات، ولا تُعرض للذكاء الاصطناعي كمدخلات أدوات.</p>
+  </dialog>
+
+  <dialog class="help-dialog" id="telegram-help">
+    <form method="dialog"><button class="dialog-close" aria-label="إغلاق" data-i18n-aria="close-label">×</button></form>
+    <span class="eyebrow" data-i18n="telegram-setup">إعداد تيليجرام</span>
+    <h2 data-i18n="token-id-heading">كيف تحصل على التوكن والـ ID؟</h2>
+    <p class="dialog-purpose" data-i18n="telegram-purpose">ربط تيليجرام يتيح لحراجيوم إرسال التقارير والنتائج إليك في محادثتك.</p>
+    <ol>
+      <li><span data-i18n="telegram-help-1a">افتح</span> <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer" data-i18n="botfather-link">BotFather الرسمي</a><span data-i18n="telegram-help-1b">، ثم أرسل</span> <code>/newbot</code> <span data-i18n="and-follow">واتبع الخطوات.</span></li>
+      <li data-i18n="telegram-help-2">انسخ التوكن الذي يرسله BotFather والصقه في حقل توكن البوت.</li>
+      <li><span data-i18n="telegram-help-3a">ابدأ محادثة مع بوتك وأرسل له</span> <code>/start</code>.</li>
+      <li><span data-i18n="telegram-help-4a">لمعرفة معرّفك الرقمي، استخدم بوتًا موثوقًا مثل</span> <a href="https://t.me/userinfobot" target="_blank" rel="noopener noreferrer">@userinfobot</a> <span data-i18n="telegram-help-4b">وانسخ قيمة ID إلى الحقل.</span></li>
+      <li data-i18n="telegram-help-5">احفظ الإعدادات. اترك الحقول فارغة لاحقًا إذا أردت الاحتفاظ بالقيم الحالية.</li>
+    </ol>
+    <p class="dialog-warning" data-i18n="telegram-dialog-warning">التوكن سرّ خاص: لا تنشره ولا ترسله للمساعد. إذا انكشف، ألغِه من BotFather وأنشئ توكنًا جديدًا.</p>
+  </dialog>
+</body>
+</html>
